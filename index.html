@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prof. Luiz Gustavo — Filosofia e Sociologia</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #E3000F; --red-dark: #b8000c; --red-light: #fdf0f0;
+    --green: #1a7f4b; --green-light: #edfaf3; --green-border: #a8e6c5;
+    --gray-100: #f5f5f5; --gray-200: #e8e8e8; --gray-400: #aaa;
+    --gray-600: #666; --gray-800: #222; --border: 1px solid #e0e0e0;
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--gray-100);
+    color: var(--gray-800);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    border: var(--border);
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+  .logo {
+    width: 48px; height: 48px;
+    background: var(--red);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 900; font-size: 14px;
+    margin-bottom: 1.5rem;
+  }
+  h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .subtitulo { font-size: 13px; color: var(--gray-600); margin-bottom: 2rem; }
+  .tela { display: none; }
+  .tela.ativa { display: block; }
+  .field { margin-bottom: 1.25rem; }
+  .field label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-600); margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; border: 1px solid var(--gray-200); border-radius: 8px;
+    padding: 12px 14px; font-size: 15px; font-family: inherit;
+    color: var(--gray-800); background: #fff; outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--red); }
+  .btn {
+    width: 100%; padding: 13px; background: var(--red); color: #fff;
+    border: none; border-radius: 8px; font-size: 15px; font-weight: 700;
+    font-family: inherit; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem;
+  }
+  .btn:hover { background: var(--red-dark); }
+  .btn:disabled { background: var(--gray-400); cursor: not-allowed; }
+  .btn-verde {
+    width: 100%; padding: 13px; background: var(--green); color: #fff;
+    border: none; border-radius: 8px; font-size: 15px; font-weight: 700;
+    font-family: inherit; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem;
+  }
+  .btn-verde:hover { background: #155f38; }
+  .btn-verde:disabled { background: var(--gray-400); cursor: not-allowed; }
+  .erro { background: #fff0f0; border: 1px solid #ffcccc; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #c0000a; margin-top: 1rem; display: none; }
+  .aviso-senha { background: var(--green-light); border: 1px solid var(--green-border); border-radius: 8px; padding: 12px 14px; font-size: 13px; color: var(--green); margin-bottom: 1.5rem; }
+  .forca-senha { margin-top: 8px; height: 4px; border-radius: 2px; background: var(--gray-200); overflow: hidden; }
+  .forca-barra { height: 100%; border-radius: 2px; transition: width 0.3s, background 0.3s; width: 0%; }
+  .forca-texto { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+  .loading-inline { display: none; font-size: 13px; color: var(--gray-600); text-align: center; margin-top: 0.75rem; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">LG</div>
+  <h1>Prof. Luiz Gustavo</h1>
+  <p class="subtitulo">Filosofia e Sociologia · SESI Votuporanga</p>
+
+  <!-- TELA LOGIN -->
+  <div class="tela ativa" id="tela-login">
+    <div class="field">
+      <label>Nome</label>
+      <input type="text" id="nome" placeholder="Primeiro e último nome (ex: Amanda Calixto)" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Turma</label>
+      <select id="turma">
+        <option value="">Selecione sua turma</option>
+        <option value="1A">1A</option>
+        <option value="1B">1B</option>
+        <option value="2A">2A</option>
+        <option value="2B">2B</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input type="password" id="senha" placeholder="Sua senha pessoal">
+    </div>
+    <button class="btn" id="btn-entrar" onclick="entrar()">Entrar</button>
+    <div class="erro" id="erro-login"></div>
+    <div class="loading-inline" id="loading-login">Verificando...</div>
+  </div>
+
+  <!-- TELA CRIAR SENHA -->
+  <div class="tela" id="tela-criar-senha">
+    <div class="aviso-senha">
+      🔐 É o seu primeiro acesso. Crie uma senha pessoal para usar nos próximos logins.
+    </div>
+    <div class="field">
+      <label>Nova senha</label>
+      <input type="password" id="nova-senha" placeholder="Mínimo 4 caracteres" oninput="verificarForca()">
+      <div class="forca-senha"><div class="forca-barra" id="forca-barra"></div></div>
+      <div class="forca-texto" id="forca-texto"></div>
+    </div>
+    <div class="field">
+      <label>Confirmar senha</label>
+      <input type="password" id="confirmar-senha" placeholder="Digite a senha novamente">
+    </div>
+    <button class="btn-verde" id="btn-criar-senha" onclick="criarSenha()">Salvar senha e entrar</button>
+    <div class="erro" id="erro-senha"></div>
+    <div class="loading-inline" id="loading-senha">Salvando...</div>
+  </div>
+
+</div>
+
+<script>
+const BACKEND = "https://script.google.com/macros/s/AKfycbyoWSBqfEJBNoRVyXrRv5BpFoSvfhfAPM4yyL34CsXuqmbXuyTy-wAaifBAULAjHPM/exec";
+
+let sessaoTemp = null;
+
+async function post(dados) {
+  const r = await fetch(BACKEND, {
+    method: "POST", headers: {"Content-Type":"text/plain"}, body: JSON.stringify(dados)
+  });
+  return r.json();
+}
+
+function mostrarTela(id) {
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById(id).classList.add('ativa');
+}
+
+async function entrar() {
+  const nome  = document.getElementById('nome').value.trim();
+  const turma = document.getElementById('turma').value;
+  const senha = document.getElementById('senha').value.trim();
+  const erro  = document.getElementById('erro-login');
+  const btn   = document.getElementById('btn-entrar');
+  const load  = document.getElementById('loading-login');
+
+  erro.style.display = 'none';
+  if (!nome || !turma || !senha) { erro.textContent = 'Preencha todos os campos.'; erro.style.display = 'block'; return; }
+
+  btn.disabled = true; load.style.display = 'block';
+
+  try {
+    const res = await post({ acao: "login", nome, turma, senha });
+
+    if (res.status === "ok") {
+      sessaoTemp = { sessao_id: res.sessao_id, aluno_id: res.aluno_id, nome: res.nome, turma: res.turma };
+
+      if (res.primeiro_acesso) {
+        // Primeiro acesso — mostrar tela de criação de senha
+        btn.disabled = false; load.style.display = 'none';
+        mostrarTela('tela-criar-senha');
+      } else {
+        // Acesso normal — ir para atividades
+        sessionStorage.setItem('sessao', JSON.stringify(sessaoTemp));
+        window.location.href = 'atividades.html';
+      }
+    } else {
+      erro.textContent = res.mensagem || 'Nome, turma ou senha incorretos.';
+      erro.style.display = 'block';
+      btn.disabled = false; load.style.display = 'none';
+    }
+  } catch(e) {
+    erro.textContent = 'Erro de conexão. Tente novamente.';
+    erro.style.display = 'block';
+    btn.disabled = false; load.style.display = 'none';
+  }
+}
+
+function verificarForca() {
+  const senha = document.getElementById('nova-senha').value;
+  const barra = document.getElementById('forca-barra');
+  const texto = document.getElementById('forca-texto');
+
+  let forca = 0;
+  if (senha.length >= 4) forca++;
+  if (senha.length >= 6) forca++;
+  if (/[0-9]/.test(senha)) forca++;
+  if (/[^a-zA-Z0-9]/.test(senha)) forca++;
+
+  const cores = ['#e05c5c', '#e08c5c', '#e0c05c', '#1a7f4b'];
+  const textos = ['Muito fraca', 'Fraca', 'Média', 'Forte'];
+  const larguras = ['25%', '50%', '75%', '100%'];
+
+  if (senha.length === 0) {
+    barra.style.width = '0%';
+    texto.textContent = '';
+  } else {
+    const idx = Math.min(forca - 1, 3);
+    barra.style.width = larguras[idx];
+    barra.style.background = cores[idx];
+    texto.textContent = textos[idx];
+    texto.style.color = cores[idx];
+  }
+}
+
+async function criarSenha() {
+  const nova = document.getElementById('nova-senha').value.trim();
+  const confirmar = document.getElementById('confirmar-senha').value.trim();
+  const erro = document.getElementById('erro-senha');
+  const btn = document.getElementById('btn-criar-senha');
+  const load = document.getElementById('loading-senha');
+
+  erro.style.display = 'none';
+
+  if (nova.length < 4) { erro.textContent = 'A senha deve ter pelo menos 4 caracteres.'; erro.style.display = 'block'; return; }
+  if (nova !== confirmar) { erro.textContent = 'As senhas não coincidem.'; erro.style.display = 'block'; return; }
+  if (nova === '1234') { erro.textContent = 'Escolha uma senha diferente da padrão.'; erro.style.display = 'block'; return; }
+
+  btn.disabled = true; load.style.display = 'block';
+
+  try {
+    const res = await post({ acao: "definir_senha", sessao_id: sessaoTemp.sessao_id, nova_senha: nova });
+
+    if (res.status === "ok") {
+      sessionStorage.setItem('sessao', JSON.stringify(sessaoTemp));
+      window.location.href = 'atividades.html';
+    } else {
+      erro.textContent = res.mensagem || 'Erro ao salvar senha.';
+      erro.style.display = 'block';
+      btn.disabled = false; load.style.display = 'none';
+    }
+  } catch(e) {
+    erro.textContent = 'Erro de conexão. Tente novamente.';
+    erro.style.display = 'block';
+    btn.disabled = false; load.style.display = 'none';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  sessionStorage.removeItem('sessao');
+  sessionStorage.removeItem('atividade');
+  document.getElementById('senha').addEventListener('keydown', e => { if(e.key==='Enter') entrar(); });
+  document.getElementById('confirmar-senha').addEventListener('keydown', e => { if(e.key==='Enter') criarSenha(); });
+});
+</script>
+</body>
+</html>

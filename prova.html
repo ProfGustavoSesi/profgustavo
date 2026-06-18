@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atividade — Prof. Luiz Gustavo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #E3000F; --red-dark: #b8000c; --red-light: #fdf0f0;
+    --green: #1a7f4b; --green-light: #edfaf3; --green-border: #a8e6c5;
+    --blue: #1a5fa8; --blue-light: #edf4fd; --blue-border: #a8c8f0;
+    --gray-100: #f5f5f5; --gray-200: #e8e8e8; --gray-400: #aaa;
+    --gray-600: #666; --gray-800: #222; --border: 1px solid #e0e0e0;
+  }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--gray-100); color: var(--gray-800); min-height: 100vh; user-select: none; -webkit-user-select: none; }
+  .header { background: #fff; border-bottom: 3px solid var(--red); padding: 0 1.5rem; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; gap: 1rem; }
+  .header-info h1 { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+  .header-info p { font-size: 11px; color: var(--gray-600); }
+  .header-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .timer { font-family: 'Courier New', monospace; font-size: 18px; font-weight: 700; background: var(--gray-100); border: 1px solid var(--gray-200); border-radius: 6px; padding: 5px 12px; }
+  .timer.urgente { color: var(--red); border-color: var(--red); background: var(--red-light); animation: pulsar 1s ease-in-out infinite; }
+  @keyframes pulsar { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .progresso { font-size: 12px; color: var(--gray-600); font-weight: 600; }
+  .main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  .aviso-saida { background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #856404; margin-bottom: 1.25rem; display: none; font-weight: 500; }
+  .banner { background: #fff; border: var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 1.25rem; display: none; align-items: center; justify-content: space-between; }
+  .banner p { font-size: 13px; color: var(--gray-600); }
+  .placar-mini { display: flex; gap: 16px; }
+  .placar-mini .acertos { font-size: 13px; font-weight: 700; color: var(--green); }
+  .placar-mini .erros { font-size: 13px; font-weight: 700; color: var(--red); }
+  .questao { background: #fff; border: var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+  .questao.acertou { border-color: var(--green-border); background: var(--green-light); }
+  .questao.errou { border-color: #ffcccc; background: var(--red-light); }
+  .questao-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--red); margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; }
+  .questao.acertou .questao-num { color: var(--green); }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 20px; }
+  .badge-certo { background: var(--green-light); color: var(--green); border: 1px solid var(--green-border); }
+  .badge-errado { background: var(--red-light); color: var(--red); border: 1px solid #ffcccc; }
+  .enunciado { font-size: 15px; line-height: 1.75; color: var(--gray-800); margin-bottom: 1.25rem; }
+  .opcoes { display: flex; flex-direction: column; gap: 8px; }
+  .opcao { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border: 1px solid var(--gray-200); border-radius: 8px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .opcao:hover { border-color: var(--red); background: var(--red-light); }
+  .opcao.selecionada { border-color: var(--red); background: var(--red-light); }
+  .opcao.bloqueada { cursor: default; }
+  .opcao.bloqueada:hover { border-color: var(--gray-200); background: #fff; }
+  .opcao input[type="radio"] { margin-top: 3px; accent-color: var(--red); flex-shrink: 0; }
+  .letra { font-size: 11px; font-weight: 700; color: var(--red); min-width: 18px; margin-top: 2px; }
+  .opcao span:last-child { font-size: 14px; line-height: 1.5; }
+  .vf-opcoes { display: flex; gap: 10px; }
+  .vf-btn { flex: 1; padding: 13px; border: 1px solid var(--gray-200); border-radius: 8px; background: #fff; color: var(--gray-800); font-size: 15px; font-family: inherit; cursor: pointer; font-weight: 600; transition: border-color 0.15s, background 0.15s; }
+  .vf-btn:hover { border-color: var(--red); background: var(--red-light); }
+  .vf-btn.selecionado { border-color: var(--red); background: var(--red-light); color: var(--red); }
+  .vf-btn:disabled { cursor: default; opacity: 0.7; }
+  textarea { width: 100%; border: 1px solid var(--gray-200); border-radius: 8px; padding: 12px 14px; font-size: 14px; font-family: inherit; line-height: 1.65; resize: vertical; min-height: 130px; outline: none; color: var(--gray-800); user-select: text; -webkit-user-select: text; }
+  textarea:focus { border-color: var(--red); }
+  .aviso-campo { font-size: 12px; color: var(--gray-400); margin-top: 6px; }
+  .rodape { margin-top: 1.5rem; }
+  .btn-enviar { width: 100%; padding: 15px; background: var(--red); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; transition: background 0.2s; }
+  .btn-enviar:hover { background: var(--red-dark); }
+  .btn-enviar:disabled { background: var(--gray-400); cursor: not-allowed; }
+  .loading { text-align: center; padding: 4rem 2rem; color: var(--gray-600); font-size: 14px; }
+  .spinner { width: 28px; height: 28px; border: 3px solid var(--gray-200); border-top-color: var(--red); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .overlay-envio { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+  .overlay-envio.visivel { display: flex; }
+  .overlay-card { background: #fff; border-radius: 14px; padding: 2rem 2.5rem; text-align: center; max-width: 320px; width: 90%; }
+  .overlay-spinner { width: 40px; height: 40px; border: 3px solid var(--gray-200); border-top-color: var(--red); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 1rem; }
+  .overlay-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .overlay-card p { font-size: 13px; color: var(--gray-600); }
+  .overlay-tentativa { font-size: 11px; color: var(--gray-400); margin-top: 8px; }
+  .gabarito-section { display: none; max-width: 720px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  .gabarito-section.visivel { display: block; }
+  .gabarito-header { background: var(--green-light); border: 1px solid var(--green-border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: center; }
+  .gabarito-header .icone { font-size: 36px; margin-bottom: 0.5rem; }
+  .gabarito-header h2 { font-size: 22px; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+  .gabarito-header p { font-size: 14px; color: var(--gray-600); }
+  .gabarito-questao { background: #fff; border: var(--border); border-radius: 12px; margin-bottom: 1rem; overflow: hidden; }
+  .gq-header { padding: 1.25rem 1.5rem; border-bottom: var(--border); }
+  .gq-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gray-400); margin-bottom: 6px; }
+  .gq-enunciado { font-size: 15px; line-height: 1.7; color: var(--gray-800); }
+  .gq-justificativa { background: var(--blue-light); border-top: 1px solid var(--blue-border); padding: 1rem 1.5rem; }
+  .gq-just-titulo { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--blue); margin-bottom: 6px; }
+  .gq-just-texto { font-size: 14px; line-height: 1.7; color: var(--gray-800); }
+  .gq-alternativas { padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 8px; }
+  .gq-alt { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--gray-200); }
+  .gq-alt.correta { border-color: var(--green-border); background: var(--green-light); }
+  .gq-alt.incorreta { border-color: #e8e8e8; background: #fafafa; }
+  .gq-alt-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .gq-alt-letra { font-size: 11px; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .gq-alt.correta .gq-alt-letra { background: var(--green); color: #fff; }
+  .gq-alt.incorreta .gq-alt-letra { background: var(--gray-200); color: var(--gray-600); }
+  .gq-alt-texto { font-size: 14px; font-weight: 500; }
+  .gq-alt.correta .gq-alt-texto { color: var(--green); }
+  .gq-alt-just { font-size: 13px; color: var(--gray-600); line-height: 1.6; margin-top: 4px; padding-left: 28px; }
+  .gq-vf-just { padding: 1rem 1.5rem; background: #fafafa; border-top: var(--border); font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+  .btn-voltar-ativ { width: 100%; padding: 14px; background: var(--green); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; margin-top: 1.5rem; }
+  .btn-voltar-ativ:hover { background: #155f38; }
+  .resultado { display: none; min-height: calc(100vh - 60px); align-items: center; justify-content: center; padding: 2rem 1.25rem; }
+  .resultado.visivel { display: flex; }
+  .resultado-card { background: #fff; border: var(--border); border-radius: 14px; padding: 2.5rem 2rem; text-align: center; max-width: 420px; width: 100%; }
+  .resultado-icone { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; font-size: 26px; font-weight: 900; background: var(--green-light); color: var(--green); }
+  .resultado-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .resultado-card > p { font-size: 14px; color: var(--gray-600); margin-bottom: 1.5rem; }
+  .placar { display: flex; justify-content: center; gap: 2.5rem; margin-bottom: 1.5rem; }
+  .placar-item { text-align: center; }
+  .placar-num { font-size: 36px; font-weight: 900; line-height: 1; }
+  .placar-label { font-size: 11px; color: var(--gray-600); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-info">
+    <h1 id="prova-titulo">Carregando...</h1>
+    <p id="prova-meta"></p>
+  </div>
+  <div class="header-right">
+    <span class="progresso" id="progresso"></span>
+    <span class="timer" id="timer">30:00</span>
+  </div>
+</div>
+
+<div class="overlay-envio" id="overlay-envio">
+  <div class="overlay-card">
+    <div class="overlay-spinner"></div>
+    <h3>Enviando respostas...</h3>
+    <p>Aguarde, não feche esta página.</p>
+    <p class="overlay-tentativa" id="overlay-tentativa"></p>
+  </div>
+</div>
+
+<div class="main" id="main">
+  <div class="aviso-saida" id="aviso-saida">
+    ⚠️ <strong>Atenção:</strong> Detectamos que você saiu desta aba. Se sair novamente, sua atividade será enviada automaticamente.
+  </div>
+  <div class="banner" id="banner">
+    <p>Tentativa <strong id="num-tentativa"></strong> · Refazendo as questões erradas</p>
+    <div class="placar-mini">
+      <span class="acertos" id="mini-acertos"></span>
+      <span class="erros" id="mini-erros"></span>
+    </div>
+  </div>
+  <div id="questoes">
+    <div class="loading"><div class="spinner"></div>Carregando questões...</div>
+  </div>
+  <div class="rodape" id="rodape" style="display:none">
+    <button class="btn-enviar" id="btn-enviar" onclick="enviar(false)">Enviar atividade</button>
+  </div>
+</div>
+
+<div class="gabarito-section" id="gabarito-section">
+  <div class="gabarito-header">
+    <div class="icone">🎉</div>
+    <h2>Parabéns! Tudo certo!</h2>
+    <p id="gabarito-nome"></p>
+  </div>
+  <div class="loading" id="gabarito-loading"><div class="spinner"></div>Carregando gabarito...</div>
+  <div id="gabarito-questoes"></div>
+  <button class="btn-voltar-ativ" onclick="window.location.href='atividades.html'">Ver outras atividades</button>
+</div>
+
+<div class="resultado" id="resultado">
+  <div class="resultado-card">
+    <div class="resultado-icone">✓</div>
+    <h2>Atividade entregue!</h2>
+    <p id="res-nome"></p>
+    <div class="placar">
+      <div class="placar-item">
+        <div class="placar-num" id="res-acertos" style="color:var(--green)">—</div>
+        <div class="placar-label">Acertos</div>
+      </div>
+      <div class="placar-item">
+        <div class="placar-num" id="res-erros" style="color:var(--red)">—</div>
+        <div class="placar-label">Erros</div>
+      </div>
+      <div class="placar-item">
+        <div class="placar-num" id="res-total" style="color:var(--gray-800)">—</div>
+        <div class="placar-label">Total</div>
+      </div>
+    </div>
+    <button class="btn-voltar-ativ" onclick="window.location.href='atividades.html'">Ver outras atividades</button>
+  </div>
+</div>
+
+<script>
+const BACKEND = "https://script.google.com/macros/s/AKfycbyoWSBqfEJBNoRVyXrRv5BpFoSvfhfAPM4yyL34CsXuqmbXuyTy-wAaifBAULAjHPM/exec";
+let TEMPO = 30 * 60; // valor padrão, sobrescrito pela atividade se especificado
+const MAX_RETRY = 3;
+const RETRY_DELAY = 2000;
+
+let sessao, atividade, todasQuestoes = [], questoesPendentes = [];
+let timerInt, tempoRestante = TEMPO;
+let saidasAba = 0, jaEnviou = false, emAndamento = false;
+let tentativa = 1, acertosAcumulados = 0;
+
+async function post(dados) {
+  const r = await fetch(BACKEND, { method:"POST", headers:{"Content-Type":"text/plain"}, body: JSON.stringify(dados) });
+  return r.json();
+}
+
+async function postComRetry(dados) {
+  for (let i = 1; i <= MAX_RETRY; i++) {
+    try {
+      document.getElementById('overlay-tentativa').textContent = i > 1 ? `Tentativa ${i} de ${MAX_RETRY}...` : '';
+      return await post(dados);
+    } catch(e) {
+      if (i === MAX_RETRY) throw e;
+      await new Promise(r => setTimeout(r, RETRY_DELAY));
+    }
+  }
+}
+
+function embaralhar(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+document.addEventListener('contextmenu', e=>{if(emAndamento)e.preventDefault();});
+document.addEventListener('keydown', e=>{
+  if(!emAndamento)return;
+  if(e.ctrlKey&&['c','v','a','u','s','p'].includes(e.key.toLowerCase()))e.preventDefault();
+  if(e.key==='F12')e.preventDefault();
+  if(e.ctrlKey&&e.shiftKey&&['i','j','c'].includes(e.key.toLowerCase()))e.preventDefault();
+});
+
+document.addEventListener('visibilitychange',()=>{
+  if(!emAndamento||jaEnviou)return;
+  if(document.hidden){
+    saidasAba++;
+    if(saidasAba===1)document.getElementById('aviso-saida').style.display='block';
+    else if(saidasAba>=2)enviar(true);
+  }
+});
+
+function iniciarTimer(){
+  tempoRestante=TEMPO; clearInterval(timerInt); atualizarTimer();
+  timerInt=setInterval(()=>{tempoRestante--;atualizarTimer();if(tempoRestante<=0){clearInterval(timerInt);enviar(true);}},1000);
+}
+
+function atualizarTimer(){
+  const m=Math.floor(tempoRestante/60),s=tempoRestante%60;
+  const el=document.getElementById('timer');
+  el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  el.className='timer'+(tempoRestante<=300?' urgente':'');
+}
+
+async function init(){
+  const rs=sessionStorage.getItem('sessao'),ra=sessionStorage.getItem('atividade');
+  if(!rs||!ra){window.location.href='index.html';return;}
+  sessao=JSON.parse(rs);atividade=JSON.parse(ra);
+  if (atividade.tempo_minutos && Number(atividade.tempo_minutos) > 0) {
+    TEMPO = Number(atividade.tempo_minutos) * 60;
+  }
+  tempoRestante = TEMPO;
+
+  document.getElementById('prova-titulo').textContent=atividade.titulo;
+  document.getElementById('prova-meta').textContent=atividade.disciplina+' · Turma '+sessao.turma+' · '+sessao.nome;
+
+  try{
+    const res=await post({acao:"buscar_prova", atividade_id:atividade.id, sessao_id:sessao.sessao_id});
+    if(res.status==="erro"){
+      if(res.mensagem==="Sessão inválida."){sessionStorage.clear();window.location.href='index.html';return;}
+      document.getElementById('questoes').innerHTML='<p style="color:red;padding:1rem">'+res.mensagem+'</p>';return;
+    }
+
+    todasQuestoes=embaralhar(res.questoes).map(q=>{
+      if(q.tipo!=='multipla')return q;
+      const letrasOrig=['A','B','C','D','E'];
+      const opcs=[q.opcao_a,q.opcao_b,q.opcao_c,q.opcao_d,q.opcao_e].filter(Boolean)
+        .map((txt,i)=>({txt,letraOrig:letrasOrig[i]}));
+      return{...q,_opcoes:embaralhar(opcs)};
+    });
+
+    questoesPendentes=[...todasQuestoes];
+    document.getElementById('progresso').textContent=questoesPendentes.length+' questões';
+    renderQuestoes(questoesPendentes);
+    document.getElementById('rodape').style.display='block';
+    emAndamento=true;iniciarTimer();
+
+  }catch(e){
+    document.getElementById('questoes').innerHTML='<p style="color:red;padding:1rem">Erro ao carregar. Tente novamente.</p>';
+  }
+}
+
+function renderQuestoes(questoes,resultados){
+  const letras=['A','B','C','D','E'];
+  document.getElementById('questoes').innerHTML=questoes.map((q,i)=>{
+    const res=resultados?resultados[q.questao_id]:null;
+    const acertou=res==='SIM',errou=res==='NAO',bloqueada=acertou;
+    let badgeHTML=acertou?'<span class="badge badge-certo">✓ Correto</span>':errou?'<span class="badge badge-errado">✗ Incorreto</span>':'';
+    let corpo='';
+    if(q.tipo==='multipla'){
+      corpo='<div class="opcoes">'+q._opcoes.map((op,j)=>`
+        <label class="opcao${bloqueada?' bloqueada':''}" id="opc-${q.questao_id}-${j}">
+          <input type="radio" name="q${q.questao_id}" value="${j}" ${bloqueada?'disabled':''}
+            onchange="selOpc('${q.questao_id}',${j},${q._opcoes.length})">
+          <span class="letra">${letras[j]}</span><span>${op.txt}</span>
+        </label>`).join('')+'</div>';
+    }else if(q.tipo==='vf'){
+      corpo=`<div class="vf-opcoes">
+        <button class="vf-btn" id="vf-${q.questao_id}-V" ${bloqueada?'disabled':''} onclick="selVF('${q.questao_id}','V')">Verdadeiro</button>
+        <button class="vf-btn" id="vf-${q.questao_id}-F" ${bloqueada?'disabled':''} onclick="selVF('${q.questao_id}','F')">Falso</button>
+      </div><input type="hidden" id="vfv-${q.questao_id}" value="">`;
+    }else{
+      corpo=`<textarea id="dis-${q.questao_id}" rows="5" placeholder="Escreva sua resposta aqui..." ${bloqueada?'disabled':''}></textarea>
+        <p class="aviso-campo">Escreva com suas próprias palavras.</p>`;
+    }
+    return`<div class="questao${acertou?' acertou':errou?' errou':''}">
+      <div class="questao-num"><span>Questão ${i+1} · ${q.pontos} ${q.pontos==1?'ponto':'pontos'}</span>${badgeHTML}</div>
+      <p class="enunciado">${q.enunciado}</p>${corpo}</div>`;
+  }).join('');
+}
+
+function selOpc(qid,idx,total){
+  for(let i=0;i<total;i++){const el=document.getElementById(`opc-${qid}-${i}`);if(el)el.classList.remove('selecionada');}
+  const el=document.getElementById(`opc-${qid}-${idx}`);if(el)el.classList.add('selecionada');
+}
+
+function selVF(qid,val){
+  ['V','F'].forEach(v=>{const el=document.getElementById(`vf-${qid}-${v}`);if(el)el.classList.remove('selecionado');});
+  document.getElementById(`vf-${qid}-${val}`).classList.add('selecionado');
+  document.getElementById(`vfv-${qid}`).value=val;
+}
+
+async function enviar(automatico){
+  if(jaEnviou)return;
+  jaEnviou=true;emAndamento=false;clearInterval(timerInt);
+
+  const respostas=[];let temDiss=false;
+
+  for(let i=0;i<questoesPendentes.length;i++){
+    const q=questoesPendentes[i];let resp='';
+    if(q.tipo==='multipla'){
+      const sel=document.querySelector(`input[name="q${q.questao_id}"]:checked`);
+      if(!sel&&!automatico){jaEnviou=false;emAndamento=true;alert(`Responda a Questão ${i+1}.`);return;}
+      if(sel){
+        const idx=parseInt(sel.value),opcEscolhida=q._opcoes[idx];
+        const opcsOriginais=[q.opcao_a,q.opcao_b,q.opcao_c,q.opcao_d,q.opcao_e].filter(Boolean);
+        const idxOrig=opcsOriginais.indexOf(opcEscolhida.txt);
+        resp=idxOrig>=0?['A','B','C','D','E'][idxOrig]:opcEscolhida.letraOrig;
+      }
+    }else if(q.tipo==='vf'){
+      resp=document.getElementById(`vfv-${q.questao_id}`).value;
+      if(!resp&&!automatico){jaEnviou=false;emAndamento=true;alert(`Responda a Questão ${i+1}.`);return;}
+    }else{
+      const el=document.getElementById(`dis-${q.questao_id}`);
+      resp=el?el.value.trim():'';
+      if(!resp&&!automatico){jaEnviou=false;emAndamento=true;alert(`Escreva sua resposta na Questão ${i+1}.`);return;}
+      temDiss=true;
+    }
+    respostas.push({questao_id:q.questao_id,ordem:q.ordem,resposta:resp});
+  }
+
+  document.getElementById('overlay-envio').classList.add('visivel');
+  document.getElementById('btn-enviar').disabled=true;
+
+  try{
+    const res=await postComRetry({
+      acao:"enviar_respostas", sessao_id:sessao.sessao_id,
+      atividade_id:atividade.id, respostas,
+      saidas_de_aba:saidasAba, envio_automatico:automatico,
+      modo:atividade.modo||'retomada'
+    });
+
+    document.getElementById('overlay-envio').classList.remove('visivel');
+
+    if(res.status==="erro"){
+      if(res.mensagem==="Sessão inválida."){sessionStorage.clear();window.location.href='index.html';return;}
+      jaEnviou=false;emAndamento=true;
+      document.getElementById('btn-enviar').disabled=false;
+      alert('Erro: '+res.mensagem);return;
+    }
+
+    mostrarResultado(res,automatico);
+
+  }catch(e){
+    document.getElementById('overlay-envio').classList.remove('visivel');
+    jaEnviou=false;emAndamento=true;
+    document.getElementById('btn-enviar').disabled=false;
+    alert('Não foi possível enviar após '+MAX_RETRY+' tentativas. Verifique sua conexão e tente novamente.');
+  }
+}
+
+function mostrarResultado(res,automatico){
+  const modo=atividade.modo||'retomada';
+  const resultadoMap={};
+  if(res.resultados)res.resultados.forEach(r=>{resultadoMap[r.questao_id]=r.correta;});
+
+  acertosAcumulados=res.acertos_totais||0;
+  const totalQuestoes=todasQuestoes.length;
+  const tudo=acertosAcumulados>=totalQuestoes;
+
+  if(automatico||modo!=='retomada'){
+    document.getElementById('main').style.display='none';
+    document.getElementById('resultado').classList.add('visivel');
+    document.getElementById('res-nome').textContent=sessao.nome+' · Turma '+sessao.turma;
+    document.getElementById('res-acertos').textContent=acertosAcumulados;
+    document.getElementById('res-erros').textContent=totalQuestoes-acertosAcumulados;
+    document.getElementById('res-total').textContent=totalQuestoes;
+    return;
+  }
+
+  if(tudo){
+    document.getElementById('main').style.display='none';
+    document.getElementById('gabarito-section').classList.add('visivel');
+    document.getElementById('gabarito-nome').textContent=sessao.nome+' · Turma '+sessao.turma;
+    carregarGabarito();return;
+  }
+
+  renderQuestoes(questoesPendentes,resultadoMap);
+  document.getElementById('btn-enviar').style.display='none';
+
+  const banner=document.getElementById('banner');
+  banner.style.display='flex';
+  document.getElementById('num-tentativa').textContent=tentativa;
+  document.getElementById('mini-acertos').textContent='✓ '+acertosAcumulados+' corretas';
+  document.getElementById('mini-erros').textContent='✗ '+(totalQuestoes-acertosAcumulados)+' para refazer';
+
+  const erradas=questoesPendentes.filter(q=>resultadoMap[q.questao_id]==='NAO');
+  document.getElementById('rodape').innerHTML=`
+    <button class="btn-enviar" onclick="proximaTentativa(${JSON.stringify(erradas).replace(/"/g,'&quot;')})">
+      Tentar novamente (${erradas.length} questão${erradas.length>1?'s':''})
+    </button>`;
+
+  emAndamento=true;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function carregarGabarito(){
+  document.getElementById('gabarito-loading').style.display='block';
+  try{
+    const res=await postComRetry({acao:"buscar_gabarito",atividade_id:atividade.id,sessao_id:sessao.sessao_id});
+    document.getElementById('gabarito-loading').style.display='none';
+    if(res.status==='ok')renderGabarito(res.questoes);
+  }catch(e){
+    document.getElementById('gabarito-loading').style.display='none';
+  }
+}
+
+function renderGabarito(questoes){
+  const container=document.getElementById('gabarito-questoes');
+  container.innerHTML=questoes.map((q,i)=>{
+    const gabarito=String(q.gabarito||'').toUpperCase();
+    let corpo='';
+    if(q.tipo==='multipla'){
+      const opcs=[
+        {txt:q.opcao_a,just:q.just_a,letra:'A'},{txt:q.opcao_b,just:q.just_b,letra:'B'},
+        {txt:q.opcao_c,just:q.just_c,letra:'C'},{txt:q.opcao_d,just:q.just_d,letra:'D'},
+        {txt:q.opcao_e,just:q.just_e,letra:'E'},
+      ].filter(op=>op.txt);
+      corpo='<div class="gq-alternativas">'+opcs.map(op=>{
+        const correta=op.letra===gabarito;
+        return`<div class="gq-alt ${correta?'correta':'incorreta'}">
+          <div class="gq-alt-header"><span class="gq-alt-letra">${op.letra}</span><span class="gq-alt-texto">${op.txt}</span></div>
+          ${op.just?`<div class="gq-alt-just">${op.just}</div>`:''}
+        </div>`;
+      }).join('')+'</div>';
+    }else if(q.tipo==='vf'){
+      corpo=q.justificativa?`<div class="gq-vf-just">${q.justificativa}</div>`:'';
+    }
+    return`<div class="gabarito-questao">
+      <div class="gq-header">
+        <div class="gq-num">Questão ${i+1} · ${q.tipo==='vf'?'Verdadeiro ou Falso':'Múltipla escolha'} · Gabarito: <strong>${gabarito}</strong></div>
+        <p class="gq-enunciado">${q.enunciado}</p>
+      </div>
+      ${q.justificativa&&q.tipo!=='vf'?`<div class="gq-justificativa"><div class="gq-just-titulo">Por que esta é a resposta correta</div><div class="gq-just-texto">${q.justificativa}</div></div>`:''}
+      ${corpo}
+    </div>`;
+  }).join('');
+}
+
+function proximaTentativa(erradas){
+  tentativa++;jaEnviou=false;emAndamento=true;
+
+  try {
+    // Buscar questões completas do todasQuestoes para garantir que _opcoes existe
+    questoesPendentes = embaralhar(erradas).map(q => {
+      // Tentar recuperar a questão original com _opcoes intacto
+      const original = todasQuestoes.find(tq => String(tq.questao_id) === String(q.questao_id));
+      const base = original || q;
+
+      if (base.tipo !== 'multipla') return { ...base };
+
+      // Garantir que _opcoes existe antes de embaralhar
+      const opcoes = base._opcoes && base._opcoes.length > 0
+        ? base._opcoes
+        : [base.opcao_a, base.opcao_b, base.opcao_c, base.opcao_d, base.opcao_e]
+            .filter(Boolean)
+            .map((txt, i) => ({ txt, letraOrig: ['A','B','C','D','E'][i] }));
+
+      return { ...base, _opcoes: embaralhar(opcoes) };
+    });
+
+    document.getElementById('progresso').textContent = questoesPendentes.length + ' questões';
+    renderQuestoes(questoesPendentes);
+    document.getElementById('rodape').innerHTML = `<button class="btn-enviar" id="btn-enviar" onclick="enviar(false)">Enviar respostas</button>`;
+    iniciarTimer();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  } catch(err) {
+    // Fallback: se algo der errado, mostrar botão de recarregar
+    document.getElementById('questoes').innerHTML = `
+      <div style="text-align:center;padding:2rem">
+        <p style="color:var(--gray-600);margin-bottom:1rem">Ocorreu um erro ao carregar as questões.</p>
+        <button class="btn-enviar" onclick="window.location.reload()" style="max-width:300px;margin:0 auto">Recarregar</button>
+      </div>`;
+    document.getElementById('rodape').style.display = 'none';
+  }
+}
+
+init();
+</script>
+</body>
+</html>

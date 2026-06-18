@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfil Ideológico — Prof. Luiz Gustavo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #E3000F; --red-dark: #b8000c; --red-light: #fdf0f0;
+    --liberal: #2563eb; --liberal-light: #eff6ff; --liberal-border: #bfdbfe;
+    --neo: #7c3aed; --neo-light: #f5f3ff; --neo-border: #ddd6fe;
+    --ebes: #059669; --ebes-light: #ecfdf5; --ebes-border: #a7f3d0;
+    --gray-100: #f5f5f5; --gray-200: #e8e8e8; --gray-400: #aaa;
+    --gray-600: #666; --gray-800: #222; --border: 1px solid #e0e0e0;
+  }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--gray-100); color: var(--gray-800); min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: #fff; border-bottom: 3px solid var(--red); padding: 0 1.5rem; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  .header-info h1 { font-size: 14px; font-weight: 700; }
+  .header-info p { font-size: 11px; color: var(--gray-600); }
+  .progresso-bar-wrap { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .progresso-txt { font-size: 12px; color: var(--gray-600); font-weight: 600; white-space: nowrap; }
+  .progresso-bar { width: 120px; height: 6px; background: var(--gray-200); border-radius: 3px; overflow: hidden; }
+  .progresso-fill { height: 100%; background: var(--red); border-radius: 3px; transition: width 0.3s; width: 0%; }
+
+  /* TELAS */
+  .tela { display: none; }
+  .tela.ativa { display: block; }
+
+  /* LOGIN */
+  #tela-login { min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+  #tela-login.ativa { display: flex; }
+  .card-login { background: #fff; border-radius: 14px; border: var(--border); padding: 2.5rem 2rem; width: 100%; max-width: 400px; }
+  .card-login h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .card-login .desc { font-size: 14px; color: var(--gray-600); margin-bottom: 1.5rem; line-height: 1.6; }
+  .field { margin-bottom: 1.25rem; }
+  .field label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-600); margin-bottom: 6px; }
+  .field input, .field select { width: 100%; border: 1px solid var(--gray-200); border-radius: 8px; padding: 12px 14px; font-size: 15px; font-family: inherit; color: var(--gray-800); background: #fff; outline: none; transition: border-color 0.2s; }
+  .field input:focus, .field select:focus { border-color: var(--red); }
+  .btn-red { width: 100%; padding: 13px; background: var(--red); color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; margin-top: 0.5rem; }
+  .btn-red:hover { background: var(--red-dark); }
+  .btn-red:disabled { background: var(--gray-400); cursor: not-allowed; }
+  .msg-erro { background: #fff0f0; border: 1px solid #ffcccc; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #c0000a; margin-top: 1rem; display: none; }
+
+  /* SITUAÇÃO */
+  #tela-situacao { padding: 2rem 1.25rem 4rem; }
+  #tela-situacao.ativa { display: block; }
+  .container { max-width: 680px; margin: 0 auto; }
+  .situacao-card { background: #fff; border: var(--border); border-radius: 14px; padding: 2rem; margin-bottom: 1.5rem; }
+  .situacao-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; color: var(--red); margin-bottom: 1rem; }
+  .situacao-enunciado { font-size: 16px; line-height: 1.8; color: var(--gray-800); font-weight: 500; }
+  .opcoes-ideologicas { display: flex; flex-direction: column; gap: 10px; margin-top: 1.5rem; }
+  .opcao-ideo { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 2px solid var(--gray-200); border-radius: 10px; cursor: pointer; transition: all 0.15s; background: #fff; }
+  .opcao-ideo:hover { border-color: var(--gray-400); background: var(--gray-100); }
+  .opcao-ideo.selecionada-liberal { border-color: var(--liberal); background: var(--liberal-light); }
+  .opcao-ideo.selecionada-neoliberal { border-color: var(--neo); background: var(--neo-light); }
+  .opcao-ideo.selecionada-welfare { border-color: var(--ebes); background: var(--ebes-light); }
+  .opcao-ideo input[type="radio"] { margin-top: 3px; flex-shrink: 0; accent-color: var(--red); }
+  .opcao-letra { font-size: 12px; font-weight: 700; color: var(--gray-400); min-width: 20px; margin-top: 1px; flex-shrink: 0; }
+  .opcao-ideo.selecionada-liberal .opcao-letra { color: var(--liberal); }
+  .opcao-ideo.selecionada-neoliberal .opcao-letra { color: var(--neo); }
+  .opcao-ideo.selecionada-welfare .opcao-letra { color: var(--ebes); }
+  .opcao-texto { font-size: 14px; line-height: 1.6; color: var(--gray-800); }
+  .nav-situacao { display: flex; gap: 10px; margin-top: 1.5rem; }
+  .btn-nav { flex: 1; padding: 13px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; background: #fff; color: var(--gray-800); transition: all 0.15s; }
+  .btn-nav:hover { border-color: var(--gray-400); }
+  .btn-nav.proximo { background: var(--red); color: #fff; border-color: var(--red); }
+  .btn-nav.proximo:hover { background: var(--red-dark); }
+  .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+  .aviso-selecao { font-size: 13px; color: var(--red); margin-top: 10px; display: none; }
+
+  /* OVERLAY ENVIO */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .overlay.visivel { display: flex; }
+  .overlay-card { background: #fff; border-radius: 14px; padding: 2rem 2.5rem; text-align: center; max-width: 300px; width: 90%; }
+  .overlay-spinner { width: 36px; height: 36px; border: 3px solid var(--gray-200); border-top-color: var(--red); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 1rem; }
+  .overlay-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .overlay-card p { font-size: 13px; color: var(--gray-600); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* RESULTADO */
+  #tela-resultado { padding: 2rem 1.25rem 4rem; }
+  #tela-resultado.ativa { display: block; }
+  .resultado-header { background: #fff; border: var(--border); border-radius: 14px; padding: 2rem; margin-bottom: 1.5rem; text-align: center; }
+  .resultado-header h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .resultado-header p { font-size: 14px; color: var(--gray-600); margin-bottom: 1.5rem; }
+  .barras { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
+  .barra-item { display: flex; align-items: center; gap: 12px; }
+  .barra-label { font-size: 12px; font-weight: 700; width: 100px; text-align: right; flex-shrink: 0; }
+  .barra-label.liberal { color: var(--liberal); }
+  .barra-label.neoliberal { color: var(--neo); }
+  .barra-label.welfare { color: var(--ebes); }
+  .barra-track { flex: 1; height: 20px; background: var(--gray-100); border-radius: 10px; overflow: hidden; }
+  .barra-fill { height: 100%; border-radius: 10px; transition: width 1s ease; width: 0%; }
+  .barra-fill.liberal { background: var(--liberal); }
+  .barra-fill.neoliberal { background: var(--neo); }
+  .barra-fill.welfare { background: var(--ebes); }
+  .barra-pct { font-size: 13px; font-weight: 700; width: 40px; flex-shrink: 0; }
+  .barra-pct.liberal { color: var(--liberal); }
+  .barra-pct.neoliberal { color: var(--neo); }
+  .barra-pct.welfare { color: var(--ebes); }
+
+  .corrente-principal { border-radius: 14px; padding: 1.75rem 2rem; margin-bottom: 1rem; border: 2px solid; }
+  .corrente-principal.liberal { background: var(--liberal-light); border-color: var(--liberal-border); }
+  .corrente-principal.neoliberal { background: var(--neo-light); border-color: var(--neo-border); }
+  .corrente-principal.welfare { background: var(--ebes-light); border-color: var(--ebes-border); }
+  .corrente-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px; }
+  .corrente-tag.liberal { color: var(--liberal); }
+  .corrente-tag.neoliberal { color: var(--neo); }
+  .corrente-tag.welfare { color: var(--ebes); }
+  .corrente-nome { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .corrente-nome.liberal { color: var(--liberal); }
+  .corrente-nome.neoliberal { color: var(--neo); }
+  .corrente-nome.welfare { color: var(--ebes); }
+  .corrente-personalizado { font-size: 13px; font-style: italic; color: var(--gray-600); margin-bottom: 12px; padding: 10px 14px; background: rgba(255,255,255,0.6); border-radius: 8px; line-height: 1.6; }
+  .corrente-explicacao { font-size: 14px; line-height: 1.75; color: var(--gray-800); }
+
+  .correntes-secundarias { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+  .corrente-sec { background: #fff; border: var(--border); border-radius: 10px; padding: 1.25rem 1.5rem; }
+  .corrente-sec h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .corrente-sec h4.liberal { color: var(--liberal); }
+  .corrente-sec h4.neoliberal { color: var(--neo); }
+  .corrente-sec h4.welfare { color: var(--ebes); }
+  .corrente-sec p { font-size: 13px; line-height: 1.65; color: var(--gray-600); }
+
+  .perfil-hibrido { background: #fffbf0; border: 1px solid #f0dfa0; border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #7a6010; margin-bottom: 1.5rem; display: none; line-height: 1.6; }
+
+  .btn-voltar { width: 100%; padding: 14px; background: var(--red); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; }
+  .btn-voltar:hover { background: var(--red-dark); }
+
+  @media (max-width: 500px) {
+    .barra-label { width: 80px; font-size: 11px; }
+    .situacao-card { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-info">
+    <h1>Prof. Luiz Gustavo · Sociologia</h1>
+    <p>Perfil Ideológico — 2º ano</p>
+  </div>
+  <div class="progresso-bar-wrap" id="progresso-wrap" style="display:none">
+    <span class="progresso-txt" id="progresso-txt">0 / 10</span>
+    <div class="progresso-bar"><div class="progresso-fill" id="progresso-fill"></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-card">
+    <div class="overlay-spinner"></div>
+    <h3>Calculando seu perfil...</h3>
+    <p>Aguarde um momento.</p>
+  </div>
+</div>
+
+<!-- SITUAÇÕES -->
+<div class="tela ativa" id="tela-situacao">
+  <div class="container">
+    <div class="situacao-card">
+      <div class="situacao-num" id="sit-num">Situação 1 de 10</div>
+      <p class="situacao-enunciado" id="sit-enunciado"></p>
+      <div class="opcoes-ideologicas" id="sit-opcoes"></div>
+      <p class="aviso-selecao" id="aviso-selecao">Selecione uma opção para continuar.</p>
+    </div>
+    <div class="nav-situacao">
+      <button class="btn-nav" id="btn-anterior" onclick="anterior()" disabled>← Anterior</button>
+      <button class="btn-nav proximo" id="btn-proximo" onclick="proximo()">Próxima →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div class="tela" id="tela-resultado">
+  <div class="container">
+    <div class="resultado-header">
+      <h2 id="res-titulo">Seu perfil ideológico</h2>
+      <p id="res-subtitulo"></p>
+      <div class="barras">
+        <div class="barra-item">
+          <span class="barra-label liberal">Liberal</span>
+          <div class="barra-track"><div class="barra-fill liberal" id="barra-liberal"></div></div>
+          <span class="barra-pct liberal" id="pct-liberal">0%</span>
+        </div>
+        <div class="barra-item">
+          <span class="barra-label neoliberal">Neoliberal</span>
+          <div class="barra-track"><div class="barra-fill neoliberal" id="barra-neoliberal"></div></div>
+          <span class="barra-pct neoliberal" id="pct-neoliberal">0%</span>
+        </div>
+        <div class="barra-item">
+          <span class="barra-label welfare">Est. Bem-Estar</span>
+          <div class="barra-track"><div class="barra-fill welfare" id="barra-welfare"></div></div>
+          <span class="barra-pct welfare" id="pct-welfare">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="perfil-hibrido" id="perfil-hibrido"></div>
+
+    <div id="corrente-principal-container"></div>
+    <div class="correntes-secundarias" id="correntes-secundarias"></div>
+
+    <button class="btn-voltar" onclick="window.location.href='atividades.html'">Voltar às atividades</button>
+  </div>
+</div>
+
+<script>
+const BACKEND = "https://script.google.com/macros/s/AKfycbyoWSBqfEJBNoRVyXrRv5BpFoSvfhfAPM4yyL34CsXuqmbXuyTy-wAaifBAULAjHPM/exec";
+
+// ── SITUAÇÕES ──
+const SITUACOES = [
+  {
+    id: 1,
+    tema: "saúde pública",
+    enunciado: "Os hospitais públicos brasileiros enfrentam filas enormes, falta de médicos e equipamentos sucateados. Pacientes chegam a esperar meses por cirurgias. Como você acha que esse problema deveria ser resolvido?",
+    opcoes: [
+      { texto: "Abrir o setor de saúde para a concorrência entre empresas privadas — a competição vai melhorar a qualidade e reduzir custos ao longo do tempo.", corrente: "liberal" },
+      { texto: "Privatizar completamente o sistema de saúde, acabando com subsídios estatais e deixando o mercado encontrar o equilíbrio entre oferta e demanda.", corrente: "neoliberal" },
+      { texto: "Ampliar o investimento público no SUS, contratando mais profissionais, construindo novas unidades e garantindo atendimento universal e gratuito.", corrente: "welfare" }
+    ]
+  },
+  {
+    id: 2,
+    tema: "desemprego",
+    enunciado: "O Brasil registra mais de 8 milhões de desempregados. Muitos são jovens sem experiência ou trabalhadores demitidos após os 40 anos. O que o governo deveria fazer?",
+    opcoes: [
+      { texto: "Reduzir impostos sobre empresas para estimular contratações — quando os negócios crescem, o emprego cresce junto.", corrente: "liberal" },
+      { texto: "Eliminar as leis trabalhistas que encarecem a contratação formal, permitindo que empregador e empregado negociem diretamente as condições de trabalho.", corrente: "neoliberal" },
+      { texto: "Criar programas públicos de qualificação profissional, ampliar o seguro-desemprego e investir em setores estratégicos para gerar empregos.", corrente: "welfare" }
+    ]
+  },
+  {
+    id: 3,
+    tema: "educação",
+    enunciado: "As escolas públicas brasileiras têm desempenho abaixo das privadas em avaliações nacionais. Muitos alunos terminam o ensino médio sem saber ler adequadamente. Como resolver?",
+    opcoes: [
+      { texto: "Criar um sistema de vouchers — o governo repassa recursos para que famílias escolham entre escolas públicas e privadas, gerando concorrência e melhorando a qualidade.", corrente: "liberal" },
+      { texto: "Privatizar a gestão das escolas públicas, transferindo para empresas que sejam cobradas por resultados e eficiência.", corrente: "neoliberal" },
+      { texto: "Aumentar o investimento em educação pública, valorizar e pagar melhor os professores, melhorar a infraestrutura e ampliar o tempo integral.", corrente: "welfare" }
+    ]
+  },
+  {
+    id: 4,
+    tema: "previdência social",
+    enunciado: "O sistema de aposentadoria brasileiro tem déficit crescente. Muitos trabalhadores informais não contribuem e ficarão sem renda na velhice. Como garantir segurança para os idosos?",
+    opcoes: [
+      { texto: "Criar um sistema misto — previdência pública básica garantida pelo Estado para todos, com opção de previdência privada complementar para quem quiser mais.", corrente: "liberal" },
+      { texto: "Privatizar completamente a previdência — cada trabalhador investe em seu próprio fundo privado, com liberdade para escolher onde aplicar e quando se aposentar.", corrente: "neoliberal" },
+      { texto: "Reformar e fortalecer o sistema público, com contribuições progressivas de acordo com a renda e proteção especial para trabalhadores de baixa renda.", corrente: "welfare" }
+    ]
+  },
+  {
+    id: 5,
+    tema: "habitação",
+    enunciado: "Mais de 8 milhões de brasileiros vivem em favelas sem saneamento básico, água encanada ou segurança. O déficit habitacional é de quase 8 milhões de moradias. O que fazer?",
+    opcoes: [
+      { texto: "Oferecer subsídios e crédito facilitado para que famílias de baixa renda possam comprar imóveis no mercado privado, estimulando a construção civil.", corrente: "liberal" },
+      { texto: "Desregulamentar o mercado imobiliário — menos burocracia e impostos sobre construção vão baratear os imóveis automaticamente.", corrente: "neoliberal" },
+      { texto: "Construir moradias populares com investimento direto do Estado, regularizar as favelas existentes e garantir saneamento básico universal.", corrente: "welfare" }
+    ]
+  },
+  {
+    id: 6,
+    tema: "transporte público",
+    enunciado: "Nas grandes cidades brasileiras, o transporte público é lento, superlotado e caro. Trabalhadores chegam a gastar 3 horas por dia em deslocamento. Como melhorar?",
+    opcoes: [
+      { texto: "Abrir concessões para empresas privadas operarem o transporte com regulação mínima — a concorrência vai melhorar o serviço e reduzir preços.", corrente: "liberal" },
+      { texto: "Acabar com os subsídios ao transporte público e remover regulações — o mercado vai encontrar soluções mais eficientes, como aplicativos de carona e mobilidade compartilhada.", corrente: "neoliberal" },
+      { texto: "Estatizar e subsidiar o transporte público, investindo em metrô, BRT e ônibus elétricos, tornando o transporte gratuito ou de baixíssimo custo.", corrente: "welfare" }
+    ]
+  },
+  {
+    id: 7,
+    tema: "desigualdade social",
+    enunciado: "O Brasil é um dos países mais desiguais do mundo: os 10% mais ricos concentram mais de 50% da renda nacional. Como o Estado deve agir diante dessa realidade?",
+    opcoes: [
+      { texto: "Garantir igualdade de oportunidades — investir em educação de qualidade para todos e deixar o mérito e o esforço individual determinar os resultados.", corrente: "liberal" },
+      { texto: "Não interferir na desigualdade — ela é resultado natural das diferentes capacidades, escolhas e esforços das pessoas em um mercado livre.", corrente: "neoliberal" },
+      { texto: "Criar políticas redistributivas ativas — impostos progressivos sobre grandes fortunas, transferências de renda e ações afirmativas para grupos historicamente excluídos.", corrente: "welfare" }
+    ]
+  },
+  {
+    id: 8,
+    tema: "meio ambiente e desenvolvimento",
+    enunciado: "Uma mineradora quer explorar uma área de preservação ambiental na Amazônia. O projeto geraria 5 mil empregos diretos em uma região pobre, mas causaria danos ambientais irreversíveis. O que fazer?",
+    opcoes: [
+      { texto: "Permitir a exploração com regulação ambiental rigorosa e compensação obrigatória — desenvolvimento econômico e proteção ambiental podem coexistir com as regras certas.", corrente: "liberal" },
+      { texto: "Liberar a exploração — o mercado vai desenvolver tecnologias mais limpas quando isso for economicamente vantajoso, e os empregos são necessários agora.", corrente: "neoliberal" },
+      { texto: "Proibir a exploração — o Estado deve proteger o meio ambiente mesmo que isso limite o crescimento econômico, priorizando a preservação para as gerações futuras.", corrente: "welfare" }
+    ]
+  },
+  {
+    id: 9,
+    tema: "crise econômica",
+    enunciado: "O Brasil entra em recessão: o PIB cai, o desemprego aumenta e as empresas fecham. O governo precisa decidir rapidamente como reagir. O que você faria no lugar dele?",
+    opcoes: [
+      { texto: "Reduzir impostos e desburocratizar para estimular investimentos privados — quando o setor privado tem espaço para crescer, a economia se recupera naturalmente.", corrente: "liberal" },
+      { texto: "Cortar gastos públicos e equilibrar o orçamento — o Estado não deve se endividar para estimular a economia, pois isso gera inflação e desequilíbrio fiscal.", corrente: "neoliberal" },
+      { texto: "Aumentar gastos públicos em obras de infraestrutura e programas sociais para aquecer a economia e proteger os mais vulneráveis da crise.", corrente: "welfare" }
+    ]
+  },
+  {
+    id: 10,
+    tema: "trabalho em plataformas digitais",
+    enunciado: "Mais de 1 milhão de brasileiros trabalham como entregadores de aplicativos como iFood e Rappi. Eles não têm carteira assinada, plano de saúde nem aposentadoria garantida. O que o Estado deve fazer?",
+    opcoes: [
+      { texto: "Criar uma categoria especial de trabalhador digital com direitos mínimos garantidos — saúde e acidente — mas mantendo a flexibilidade de horários.", corrente: "liberal" },
+      { texto: "Não regulamentar — esses trabalhadores são empreendedores autônomos e a regulação vai destruir o modelo de negócio e eliminar a renda deles.", corrente: "neoliberal" },
+      { texto: "Obrigar os aplicativos a registrar os trabalhadores com todos os direitos garantidos pela CLT — férias, 13º, FGTS, plano de saúde e aposentadoria.", corrente: "welfare" }
+    ]
+  }
+];
+
+// ── EXPLICAÇÕES ──
+const EXPLICACOES = {
+  liberal: {
+    nome: "Liberalismo Clássico",
+    cor: "liberal",
+    resumo: "Suas escolhas indicam que você acredita no papel essencial da liberdade individual e da regulação estatal como garantia de regras justas — mas não como substituto do mercado.",
+    texto: "O liberalismo clássico, desenvolvido por pensadores como John Locke, Adam Smith e John Stuart Mill, defende que a liberdade individual é o valor político fundamental. Para os liberais, o Estado deve garantir as regras do jogo — leis, contratos, direitos — mas não deve substituir as escolhas individuais nem concentrar poder econômico em suas mãos. A economia de mercado, com regulação mínima e competição, é vista como o melhor mecanismo para alocar recursos e gerar prosperidade. Historicamente, o liberalismo foi a ideologia que combateu o absolutismo monárquico e defendeu direitos civis e políticos. No Brasil, aparece em propostas que defendem abertura econômica, concorrência, liberdade de imprensa e separação de poderes."
+  },
+  neoliberal: {
+    nome: "Neoliberalismo",
+    cor: "neoliberal",
+    resumo: "Suas escolhas indicam que você acredita que o mercado livre, sem interferência estatal, é o mecanismo mais eficiente para organizar a sociedade e gerar prosperidade.",
+    texto: "O neoliberalismo surgiu como resposta à crise do Estado de Bem-Estar Social nos anos 1970, influenciado por economistas como Friedrich Hayek e Milton Friedman. Sua tese central é que a intervenção do Estado na economia gera ineficiência, burocracia e dependência. As soluções neoliberais incluem privatização de empresas e serviços públicos, desregulamentação do mercado de trabalho, corte de gastos do governo e abertura comercial. No Brasil, o neoliberalismo foi hegemônico nos anos 1990 com as privatizações e o Plano Real, e retornou com força no debate político a partir de 2016, com a Reforma Trabalhista e a PEC do Teto de Gastos."
+  },
+  welfare: {
+    nome: "Estado de Bem-Estar Social",
+    cor: "welfare",
+    resumo: "Suas escolhas indicam que você acredita que o Estado tem papel central na redução das desigualdades e na garantia de direitos sociais para todos os cidadãos.",
+    texto: "O Estado de Bem-Estar Social (Welfare State) se consolidou na Europa após a Segunda Guerra Mundial, inspirado nas ideias de economistas como John Maynard Keynes e no Relatório Beveridge britânico. Sua premissa é que o mercado sozinho produz desigualdades inaceitáveis e que o Estado deve garantir direitos sociais básicos — saúde, educação, previdência, habitação — para todos os cidadãos, independente de sua capacidade de pagar. No Brasil, a Constituição de 1988 criou um Estado de Bem-Estar incompleto, com SUS, INSS e direitos trabalhistas, mas com enorme desigualdade na qualidade dos serviços. Países como Suécia, Noruega e Alemanha são exemplos de welfare states consolidados."
+  }
+};
+
+const TEMAS_LABELS = {
+  "saúde pública": "saúde",
+  "desemprego": "emprego",
+  "educação": "educação",
+  "previdência social": "previdência",
+  "habitação": "habitação",
+  "transporte público": "transporte",
+  "desigualdade social": "desigualdade",
+  "meio ambiente e desenvolvimento": "meio ambiente",
+  "crise econômica": "economia",
+  "trabalho em plataformas digitais": "trabalho digital"
+};
+
+let aluno = null;
+let situacaoAtual = 0;
+let respostas = [];
+let situacoesEmbaralhadas = [];
+
+function embaralhar(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function mostrarTela(id) {
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById(id).classList.add('ativa');
+}
+
+function init() {
+  const raw = sessionStorage.getItem('sessao');
+  if (!raw) { window.location.href = 'index.html'; return; }
+  const sessao = JSON.parse(raw);
+  aluno = { nome: sessao.nome, turma: sessao.turma };
+
+  situacoesEmbaralhadas = embaralhar(SITUACOES).map(s => ({
+    ...s,
+    opcoes: embaralhar(s.opcoes)
+  }));
+
+  respostas = new Array(situacoesEmbaralhadas.length).fill(null);
+  situacaoAtual = 0;
+
+  document.getElementById('progresso-wrap').style.display = 'flex';
+  mostrarTela('tela-situacao');
+  renderSituacao();
+}
+
+function renderSituacao() {
+  const s = situacoesEmbaralhadas[situacaoAtual];
+  const letras = ['A', 'B', 'C'];
+  const total = situacoesEmbaralhadas.length;
+  const respondidas = respostas.filter(r => r !== null).length;
+
+  document.getElementById('sit-num').textContent = `Situação ${situacaoAtual + 1} de ${total}`;
+  document.getElementById('sit-enunciado').textContent = s.enunciado;
+  document.getElementById('aviso-selecao').style.display = 'none';
+
+  // Progresso
+  document.getElementById('progresso-txt').textContent = `${respondidas} / ${total}`;
+  document.getElementById('progresso-fill').style.width = `${(respondidas / total) * 100}%`;
+
+  // Opções
+  const respostaAtual = respostas[situacaoAtual];
+  document.getElementById('sit-opcoes').innerHTML = s.opcoes.map((op, i) => {
+    const selecionada = respostaAtual && respostaAtual.corrente === op.corrente;
+    return `<label class="opcao-ideo${selecionada ? ' selecionada-' + op.corrente : ''}" id="opcao-${i}" onclick="selecionar(${i})">
+      <input type="radio" name="situacao" value="${i}" ${selecionada ? 'checked' : ''}>
+      <span class="opcao-letra">${letras[i]}</span>
+      <span class="opcao-texto">${op.texto}</span>
+    </label>`;
+  }).join('');
+
+  // Navegação
+  document.getElementById('btn-anterior').disabled = situacaoAtual === 0;
+  const isUltima = situacaoAtual === total - 1;
+  const btnProx = document.getElementById('btn-proximo');
+  btnProx.textContent = isUltima ? 'Ver meu perfil →' : 'Próxima →';
+}
+
+function selecionar(idx) {
+  const s = situacoesEmbaralhadas[situacaoAtual];
+  const opcao = s.opcoes[idx];
+  respostas[situacaoAtual] = { situacao_id: s.id, corrente: opcao.corrente, tema: s.tema };
+
+  // Atualizar visual
+  document.querySelectorAll('.opcao-ideo').forEach(el => {
+    el.classList.remove('selecionada-liberal', 'selecionada-neoliberal', 'selecionada-welfare');
+  });
+  document.getElementById(`opcao-${idx}`).classList.add(`selecionada-${opcao.corrente}`);
+  document.getElementById('aviso-selecao').style.display = 'none';
+
+  // Atualizar progresso
+  const respondidas = respostas.filter(r => r !== null).length;
+  document.getElementById('progresso-txt').textContent = `${respondidas} / ${situacoesEmbaralhadas.length}`;
+  document.getElementById('progresso-fill').style.width = `${(respondidas / situacoesEmbaralhadas.length) * 100}%`;
+}
+
+function anterior() {
+  if (situacaoAtual > 0) { situacaoAtual--; renderSituacao(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+
+function proximo() {
+  if (!respostas[situacaoAtual]) {
+    document.getElementById('aviso-selecao').style.display = 'block';
+    return;
+  }
+  if (situacaoAtual < situacoesEmbaralhadas.length - 1) {
+    situacaoAtual++;
+    renderSituacao();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    // Última situação — calcular resultado
+    const naoRespondidas = respostas.filter(r => r === null).length;
+    if (naoRespondidas > 0) {
+      alert(`Você ainda não respondeu ${naoRespondidas} situação(ões). Revise antes de finalizar.`);
+      return;
+    }
+    calcularResultado();
+  }
+}
+
+async function calcularResultado() {
+  document.getElementById('overlay').classList.add('visivel');
+
+  // Contar correntes
+  const contagem = { liberal: 0, neoliberal: 0, welfare: 0 };
+  const temasPorCorrente = { liberal: [], neoliberal: [], welfare: [] };
+
+  respostas.forEach(r => {
+    contagem[r.corrente]++;
+    temasPorCorrente[r.corrente].push(TEMAS_LABELS[r.tema] || r.tema);
+  });
+
+  const total = respostas.length;
+  const pcts = {
+    liberal:    Math.round((contagem.liberal    / total) * 100),
+    neoliberal: Math.round((contagem.neoliberal / total) * 100),
+    welfare:    Math.round((contagem.welfare    / total) * 100)
+  };
+
+  // Corrigir arredondamento
+  const soma = pcts.liberal + pcts.neoliberal + pcts.welfare;
+  if (soma !== 100) pcts.welfare += (100 - soma);
+
+  // Corrente dominante
+  const dominante = Object.entries(contagem).sort((a,b) => b[1]-a[1])[0][0];
+  const max = contagem[dominante];
+  const empate = Object.values(contagem).filter(v => v === max).length > 1;
+
+  // Salvar no Sheets
+  try {
+    await fetch(BACKEND, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain"},
+      body: JSON.stringify({
+        acao: "salvar_perfil_ideologico",
+        nome: aluno.nome,
+        turma: aluno.turma,
+        liberal: contagem.liberal,
+        neoliberal: contagem.neoliberal,
+        welfare: contagem.welfare,
+        dominante: dominante,
+        respostas: respostas
+      })
+    });
+  } catch(e) { /* silencioso — não impede o resultado */ }
+
+  document.getElementById('overlay').classList.remove('visivel');
+  mostrarTela('tela-resultado');
+  renderResultado(pcts, contagem, temasPorCorrente, dominante, empate);
+}
+
+function renderResultado(pcts, contagem, temasPorCorrente, dominante, empate) {
+  // Barras animadas
+  setTimeout(() => {
+    document.getElementById('barra-liberal').style.width = pcts.liberal + '%';
+    document.getElementById('barra-neoliberal').style.width = pcts.neoliberal + '%';
+    document.getElementById('barra-welfare').style.width = pcts.welfare + '%';
+  }, 100);
+
+  document.getElementById('pct-liberal').textContent = pcts.liberal + '%';
+  document.getElementById('pct-neoliberal').textContent = pcts.neoliberal + '%';
+  document.getElementById('pct-welfare').textContent = pcts.welfare + '%';
+
+  document.getElementById('res-subtitulo').textContent = aluno.nome + ' · Turma ' + aluno.turma;
+
+  // Perfil híbrido
+  if (empate) {
+    const hibrido = document.getElementById('perfil-hibrido');
+    hibrido.style.display = 'block';
+    hibrido.textContent = '💡 Seu perfil é híbrido — suas escolhas se dividem entre mais de uma corrente. Isso é comum e reflete a complexidade do pensamento político real. Leia as explicações abaixo para entender as diferenças entre elas.';
+  }
+
+  // Corrente principal
+  const exp = EXPLICACOES[dominante];
+  const temasD = temasPorCorrente[dominante];
+  const temasTexto = temasD.length > 0
+    ? `Você aplicou essa lógica nas questões de ${temasD.join(', ')}.`
+    : '';
+
+  document.getElementById('corrente-principal-container').innerHTML = `
+    <div class="corrente-principal ${exp.cor}">
+      <div class="corrente-tag ${exp.cor}">Sua corrente principal</div>
+      <div class="corrente-nome ${exp.cor}">${exp.nome}</div>
+      <div class="corrente-personalizado">${exp.resumo}${temasTexto ? ' ' + temasTexto : ''}</div>
+      <div class="corrente-explicacao">${exp.texto}</div>
+    </div>`;
+
+  // Correntes secundárias
+  const secundarias = Object.entries(EXPLICACOES)
+    .filter(([k]) => k !== dominante)
+    .sort((a, b) => (contagem[b[0]] - contagem[a[0]]));
+
+  document.getElementById('correntes-secundarias').innerHTML = secundarias.map(([key, exp]) => {
+    const temas = temasPorCorrente[key];
+    const temasStr = temas.length > 0 ? `Você escolheu essa lógica em: ${temas.join(', ')}.` : 'Você não escolheu essa lógica em nenhuma situação.';
+    return `<div class="corrente-sec">
+      <h4 class="${exp.cor}">${exp.nome} — ${pcts[key]}%</h4>
+      <p>${temasStr} ${exp.texto.substring(0, 180)}...</p>
+    </div>`;
+  }).join('');
+
+  // Progresso final
+  document.getElementById('progresso-txt').textContent = '10 / 10';
+  document.getElementById('progresso-fill').style.width = '100%';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  init();
+});
+</script>
+</body>
+</html>
