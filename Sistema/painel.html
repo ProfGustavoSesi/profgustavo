@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel do Professor — Prof. Luiz Gustavo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --border2: #333;
+    --text: #e8e6e0;
+    --text-muted: #888;
+    --text-dim: #555;
+    --accent: #e8c547;
+    --accent-dim: #3a3010;
+    --green: #4caf7d;
+    --green-dim: #0d2a1a;
+    --red: #e05c5c;
+    --red-dim: #2a0d0d;
+    --pending: #c8a96e;
+    --pending-dim: #2a1e0a;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── LOGIN ── */
+  #tela-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .login-box {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .login-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .login-box h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+    line-height: 1.2;
+  }
+
+  .login-box p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+
+  .input-group {
+    margin-bottom: 1rem;
+  }
+
+  .input-group label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .input-group input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .input-group input:focus { border-color: var(--accent); }
+
+  .btn-login {
+    width: 100%;
+    padding: 12px;
+    background: var(--accent);
+    color: #0e0e0e;
+    border: none;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: opacity 0.15s;
+  }
+
+  .btn-login:hover { opacity: 0.9; }
+  .btn-login:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .login-erro {
+    font-size: 12px;
+    color: var(--red);
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* ── LAYOUT PRINCIPAL ── */
+  #app { display: none; min-height: 100vh; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .topbar-marca {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .topbar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border);
+  }
+
+  .topbar-titulo {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .breadcrumb span { cursor: pointer; transition: color 0.15s; }
+  .breadcrumb span:hover { color: var(--text); }
+  .breadcrumb .sep { color: var(--border2); }
+  .breadcrumb .atual { color: var(--text-muted); cursor: default; }
+
+  .btn-sair-painel {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .btn-sair-painel:hover { border-color: var(--text-dim); color: var(--text-muted); }
+
+  .conteudo {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  /* ── TELAS ── */
+  .tela { display: none; }
+  .tela.ativa { display: block; }
+
+  /* ── TELA: ATIVIDADES ── */
+  .secao-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .secao-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .secao-header p {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+  }
+
+  .grid-atividades {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .card-ativ {
+    background: var(--surface);
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .card-ativ:hover { background: var(--surface2); }
+
+  .card-ativ-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .card-ativ h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+    max-width: 200px;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .badge-filosofia { background: #1a1a2e; color: #8888ff; border: 1px solid #333366; }
+  .badge-sociologia { background: #1a2a1a; color: #88cc88; border: 1px solid #336633; }
+  .badge-default { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+
+  .card-ativ-meta {
+    display: flex;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .card-ativ-meta span { display: flex; align-items: center; gap: 4px; }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+
+  /* ── TELA: ALUNOS ── */
+  .voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    cursor: pointer;
+    margin-bottom: 1.5rem;
+    transition: color 0.15s;
+  }
+
+  .voltar:hover { color: var(--text-muted); }
+
+  .atividade-titulo-painel {
+    margin-bottom: 1.5rem;
+  }
+
+  .atividade-titulo-painel h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .atividade-titulo-painel p {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  .filtros {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .filtro-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 6px 14px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filtro-btn:hover { border-color: var(--border2); color: var(--text-muted); }
+  .filtro-btn.ativo { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+  .tabela-alunos {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .tabela-alunos thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tabela-alunos th {
+    text-align: left;
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+
+  .tabela-alunos td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .tabela-alunos tbody tr {
+    background: var(--surface);
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+
+  .tabela-alunos tbody tr:hover { background: var(--surface2); }
+  .tabela-alunos tbody tr:last-child td { border-bottom: none; }
+
+  .nome-aluno-tabela { color: var(--text); font-weight: 500; }
+
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  .pill-ok { background: var(--green-dim); color: var(--green); }
+  .pill-pendente { background: var(--pending-dim); color: var(--pending); }
+
+  .pontos-tabela {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .btn-ver {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-ver:hover { border-color: var(--accent); color: var(--accent); }
+
+  .exportar-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .exportar-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── TELA: RESPOSTAS DO ALUNO ── */
+  .aluno-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .aluno-header h2 { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .aluno-header p { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
+
+  .placar-header {
+    text-align: right;
+  }
+
+  .placar-header .num {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .placar-header .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .questao-correcao {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1px;
+  }
+
+  .questao-correcao:first-of-type { border-radius: 6px 6px 0 0; }
+  .questao-correcao:last-of-type { border-radius: 0 0 6px 6px; margin-bottom: 0; }
+  .questao-correcao:only-of-type { border-radius: 6px; }
+
+  .qc-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .qc-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .qc-enunciado {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    max-width: 680px;
+  }
+
+  .qc-status {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .icone-certo {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+
+  .icone-certo.sim { background: var(--green-dim); color: var(--green); }
+  .icone-certo.nao { background: var(--red-dim); color: var(--red); }
+  .icone-certo.pendente { background: var(--pending-dim); color: var(--pending); font-size: 11px; }
+
+  .qc-respostas {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .qc-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .qc-campo-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .qc-campo-valor {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 6px 10px;
+    min-width: 60px;
+  }
+
+  .qc-campo-valor.correto { color: var(--green); border-color: #1a5c30; }
+  .qc-campo-valor.incorreto { color: var(--red); border-color: #5c1a1a; }
+
+  .dissertativa-texto {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 1rem;
+    white-space: pre-wrap;
+    font-family: var(--sans);
+  }
+
+  .nota-dissertativa {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .nota-dissertativa label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .nota-input {
+    width: 80px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 7px 10px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .nota-input:focus { border-color: var(--accent); }
+
+  .btn-salvar-nota {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 7px 14px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    color: var(--accent);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-salvar-nota:hover { background: #4a3d10; }
+
+  .nota-salva {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--green);
+    display: none;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  .spinner {
+    width: 24px; height: 24px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .vazio {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .conteudo { padding: 1.5rem 1rem; }
+    .aluno-header { flex-direction: column; gap: 1rem; }
+    .placar-header { text-align: left; }
+    .qc-top { flex-direction: column; }
+    .qc-respostas { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="tela-login">
+  <div class="login-box">
+    <p class="login-eyebrow">// painel do professor</p>
+    <h1>Prof. Luiz Gustavo</h1>
+    <p>Filosofia e Sociologia · SESI Votuporanga</p>
+    <div class="input-group">
+      <label>Senha de acesso</label>
+      <input type="password" id="senha-prof" placeholder="••••••••" autofocus>
+    </div>
+    <button class="btn-login" id="btn-entrar" onclick="entrarPainel()">Entrar</button>
+    <p class="login-erro" id="login-erro">Senha incorreta.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-marca">LG // Painel</span>
+      <div class="topbar-sep"></div>
+      <div class="breadcrumb" id="breadcrumb">
+        <span class="atual">Atividades</span>
+      </div>
+    </div>
+    <button class="btn-sair-painel" onclick="sairPainel()">Sair</button>
+  </div>
+
+  <div class="conteudo">
+
+    <!-- TELA: ATIVIDADES -->
+    <div class="tela ativa" id="tela-atividades">
+      <div class="secao-header">
+        <h2>Atividades</h2>
+        <p id="total-atividades"></p>
+      </div>
+      <div id="grid-atividades">
+        <div class="loading"><div class="spinner"></div>carregando...</div>
+      </div>
+    </div>
+
+    <!-- TELA: ALUNOS -->
+    <div class="tela" id="tela-alunos">
+      <div class="voltar" onclick="voltarAtividades()">← voltar</div>
+      <div class="atividade-titulo-painel">
+        <h2 id="ativ-titulo-painel"></h2>
+        <p id="ativ-meta-painel"></p>
+      </div>
+      <div class="filtros" id="filtros-turma"></div>
+      <div id="tabela-alunos-container">
+        <div class="loading"><div class="spinner"></div>carregando...</div>
+      </div>
+      <button class="exportar-btn" onclick="exportarCSV()">↓ exportar CSV</button>
+    </div>
+
+    <!-- TELA: RESPOSTAS -->
+    <div class="tela" id="tela-respostas">
+      <div class="voltar" id="voltar-alunos" onclick="voltarAlunos()">← voltar</div>
+      <div class="aluno-header">
+        <div>
+          <h2 id="resp-nome-aluno"></h2>
+          <p id="resp-meta-aluno"></p>
+        </div>
+        <div class="placar-header">
+          <div class="num" id="resp-placar">—</div>
+          <div class="label">pontos</div>
+        </div>
+      </div>
+      <div id="respostas-container"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const BACKEND = "https://script.google.com/macros/s/AKfycbyoWSBqfEJBNoRVyXrRv5BpFoSvfhfAPM4yyL34CsXuqmbXuyTy-wAaifBAULAjHPM/exec";
+const SENHA_PROFESSOR = "prof2025";
+
+let atividadeAtual = null;
+let respostasCarregadas = [];
+let alunosAtivos = [];
+let turmaFiltro = "TODAS";
+
+async function post(dados) {
+  const r = await fetch(BACKEND, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify(dados)
+  });
+  return await r.json();
+}
+
+function mostrarTela(id) {
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById(id).classList.add('ativa');
+}
+
+function entrarPainel() {
+  const senha = document.getElementById('senha-prof').value.trim();
+  const erro = document.getElementById('login-erro');
+  if (senha === SENHA_PROFESSOR) {
+    document.getElementById('tela-login').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    carregarAtividades();
+  } else {
+    erro.style.display = 'block';
+    document.getElementById('senha-prof').value = '';
+    document.getElementById('senha-prof').focus();
+  }
+}
+
+function sairPainel() {
+  document.getElementById('tela-login').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('senha-prof').value = '';
+}
+
+async function carregarAtividades() {
+  const grid = document.getElementById('grid-atividades');
+  grid.innerHTML = '<div class="loading"><div class="spinner"></div>carregando...</div>';
+
+  try {
+    const res = await post({ acao: "buscar_atividades_professor" });
+    if (res.status !== "ok" || !res.atividades.length) {
+      grid.innerHTML = '<div class="vazio">nenhuma atividade encontrada.</div>';
+      return;
+    }
+
+    document.getElementById('total-atividades').textContent = res.atividades.length + ' encontradas';
+
+    grid.innerHTML = '<div class="grid-atividades">' + res.atividades.map(a => {
+      const badge = a.disciplina.toLowerCase() === 'filosofia'
+        ? 'badge-filosofia'
+        : a.disciplina.toLowerCase() === 'sociologia'
+        ? 'badge-sociologia'
+        : 'badge-default';
+
+      return `<div class="card-ativ" onclick="abrirAtividade(${JSON.stringify(a).replace(/"/g, '&quot;')})">
+        <div class="card-ativ-top">
+          <h3>${a.titulo}</h3>
+          <span class="badge ${badge}">${a.disciplina}</span>
+        </div>
+        <div class="card-ativ-meta">
+          <span><span class="dot"></span>${a.turma}</span>
+          <span>${a.tipo}</span>
+          <span>${a.data_fechamento || ''}</span>
+        </div>
+      </div>`;
+    }).join('') + '</div>';
+
+  } catch(err) {
+    grid.innerHTML = '<div class="vazio">erro ao carregar. tente novamente.</div>';
+  }
+}
+
+async function abrirAtividade(ativ) {
+  atividadeAtual = ativ;
+  mostrarTela('tela-alunos');
+  atualizarBreadcrumb([
+    { label: 'Atividades', fn: 'voltarAtividades()' },
+    { label: ativ.titulo, atual: true }
+  ]);
+
+  document.getElementById('ativ-titulo-painel').textContent = ativ.titulo;
+  document.getElementById('ativ-meta-painel').textContent = ativ.disciplina + ' · ' + ativ.turma + ' · ' + ativ.tipo;
+
+  const container = document.getElementById('tabela-alunos-container');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div>carregando respostas...</div>';
+
+  try {
+    const res = await post({ acao: "buscar_respostas_atividade", atividade_id: ativ.id });
+    if (res.status !== "ok") { container.innerHTML = '<div class="vazio">erro ao carregar respostas.</div>'; return; }
+
+    respostasCarregadas = res.respostas;
+    alunosAtivos = res.alunos;
+    turmaFiltro = "TODAS";
+
+    renderFiltrosTurma();
+    renderTabelaAlunos();
+
+  } catch(err) {
+    container.innerHTML = '<div class="vazio">erro ao carregar. tente novamente.</div>';
+  }
+}
+
+function renderFiltrosTurma() {
+  const turmas = ["TODAS", ...new Set(alunosAtivos.map(a => a.turma))];
+  document.getElementById('filtros-turma').innerHTML = turmas.map(t => `
+    <button class="filtro-btn ${t === turmaFiltro ? 'ativo' : ''}" onclick="filtrarTurma('${t}')">${t}</button>
+  `).join('');
+}
+
+function filtrarTurma(turma) {
+  turmaFiltro = turma;
+  renderFiltrosTurma();
+  renderTabelaAlunos();
+}
+
+function renderTabelaAlunos() {
+  const container = document.getElementById('tabela-alunos-container');
+  const alunos = turmaFiltro === "TODAS"
+    ? alunosAtivos
+    : alunosAtivos.filter(a => a.turma === turmaFiltro);
+
+  if (!alunos.length) {
+    container.innerHTML = '<div class="vazio">nenhuma resposta para esta turma.</div>';
+    return;
+  }
+
+  container.innerHTML = `
+    <table class="tabela-alunos">
+      <thead>
+        <tr>
+          <th>Aluno</th>
+          <th>Turma</th>
+          <th>Entrega</th>
+          <th>Pontos</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${alunos.map(a => {
+          const temPendente = a.tem_dissertativa;
+          const statusHtml = temPendente
+            ? '<span class="status-pill pill-pendente">dissertativa pendente</span>'
+            : '<span class="status-pill pill-ok">corrigido</span>';
+          return `<tr onclick="abrirRespostas('${a.aluno_id}', '${a.nome}', '${a.turma}', '${a.timestamp}')">
+            <td class="nome-aluno-tabela">${a.nome}</td>
+            <td>${a.turma}</td>
+            <td style="font-family:var(--mono);font-size:11px">${a.timestamp}</td>
+            <td class="pontos-tabela">${a.pontos_obtidos} / ${a.pontos_possiveis}</td>
+            <td>${statusHtml}</td>
+            <td><button class="btn-ver" onclick="event.stopPropagation();abrirRespostas('${a.aluno_id}','${a.nome}','${a.turma}','${a.timestamp}')">ver →</button></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+}
+
+function abrirRespostas(alunoId, nome, turma, timestamp) {
+  mostrarTela('tela-respostas');
+  atualizarBreadcrumb([
+    { label: 'Atividades', fn: 'voltarAtividades()' },
+    { label: atividadeAtual.titulo, fn: 'voltarAlunos()' },
+    { label: nome, atual: true }
+  ]);
+
+  document.getElementById('resp-nome-aluno').textContent = nome;
+  document.getElementById('resp-meta-aluno').textContent = turma + ' · entregue em ' + timestamp;
+
+  const respostas = respostasCarregadas.filter(r =>
+    String(r.aluno_id) === String(alunoId) &&
+    String(r.atividade_id) === String(atividadeAtual.id)
+  );
+
+  let pontosObtidos = 0;
+  let pontosPossiveis = 0;
+  respostas.forEach(r => {
+    pontosPossiveis += Number(r.pontos_possiveis) || 0;
+    if (r.correta !== 'PENDENTE') pontosObtidos += Number(r.pontos_obtidos) || 0;
+  });
+
+  document.getElementById('resp-placar').textContent = pontosObtidos + ' / ' + pontosPossiveis;
+
+  const container = document.getElementById('respostas-container');
+
+  container.innerHTML = respostas.sort((a,b) => a.ordem - b.ordem).map((r, i) => {
+    let corpo = '';
+
+    if (r.tipo === 'dissertativa') {
+      corpo = `
+        <div class="dissertativa-texto">${r.resposta || '(sem resposta)'}</div>
+        <div class="nota-dissertativa">
+          <label>Nota (0–${r.pontos_possiveis})</label>
+          <input class="nota-input" type="number" min="0" max="${r.pontos_possiveis}" step="0.5"
+            id="nota-${r.questao_id}-${alunoId}" value="${r.pontos_obtidos || ''}"
+            placeholder="0">
+          <button class="btn-salvar-nota" onclick="salvarNota('${r.questao_id}','${alunoId}','${r.sessao_id}','${r.atividade_id}',${r.pontos_possiveis})">salvar nota</button>
+          <span class="nota-salva" id="salvo-${r.questao_id}-${alunoId}">✓ salvo</span>
+        </div>`;
+    } else {
+      const certo = r.correta === 'SIM';
+      const errado = r.correta === 'NAO';
+      const icone = certo ? '<div class="icone-certo sim">✓</div>' : '<div class="icone-certo nao">✗</div>';
+      corpo = `
+        <div class="qc-respostas">
+          <div class="qc-campo">
+            <span class="qc-campo-label">Resposta</span>
+            <span class="qc-campo-valor ${certo ? 'correto' : errado ? 'incorreto' : ''}">${r.resposta || '—'}</span>
+          </div>
+          <div class="qc-campo">
+            <span class="qc-campo-label">Gabarito</span>
+            <span class="qc-campo-valor correto">${r.gabarito || '—'}</span>
+          </div>
+        </div>`;
+    }
+
+    const iconeStatus = r.tipo === 'dissertativa'
+      ? (r.pontos_obtidos ? '<div class="icone-certo sim">✓</div>' : '<div class="icone-certo pendente">?</div>')
+      : (r.correta === 'SIM' ? '<div class="icone-certo sim">✓</div>' : '<div class="icone-certo nao">✗</div>');
+
+    return `<div class="questao-correcao">
+      <div class="qc-top">
+        <div>
+          <div class="qc-num">Questão ${i+1} · ${r.tipo}</div>
+          <p class="qc-enunciado">${r.enunciado || ''}</p>
+        </div>
+        <div class="qc-status">${iconeStatus}</div>
+      </div>
+      ${corpo}
+    </div>`;
+  }).join('');
+}
+
+async function salvarNota(questaoId, alunoId, sessaoId, atividadeId, max) {
+  const input = document.getElementById(`nota-${questaoId}-${alunoId}`);
+  const salvo = document.getElementById(`salvo-${questaoId}-${alunoId}`);
+  const nota = parseFloat(input.value);
+  if (isNaN(nota) || nota < 0 || nota > max) { alert(`Nota deve ser entre 0 e ${max}.`); return; }
+
+  try {
+    await post({
+      acao: "salvar_nota_dissertativa",
+      questao_id: questaoId,
+      aluno_id: alunoId,
+      sessao_id: sessaoId,
+      atividade_id: atividadeId,
+      pontos_obtidos: nota
+    });
+    salvo.style.display = 'inline';
+    setTimeout(() => salvo.style.display = 'none', 2000);
+  } catch(err) {
+    alert('Erro ao salvar. Tente novamente.');
+  }
+}
+
+function voltarAtividades() {
+  mostrarTela('tela-atividades');
+  atualizarBreadcrumb([{ label: 'Atividades', atual: true }]);
+}
+
+function voltarAlunos() {
+  mostrarTela('tela-alunos');
+  atualizarBreadcrumb([
+    { label: 'Atividades', fn: 'voltarAtividades()' },
+    { label: atividadeAtual.titulo, atual: true }
+  ]);
+}
+
+function atualizarBreadcrumb(items) {
+  document.getElementById('breadcrumb').innerHTML = items.map((item, i) => {
+    const sep = i > 0 ? '<span class="sep">/</span>' : '';
+    if (item.atual) return sep + `<span class="atual">${item.label}</span>`;
+    return sep + `<span onclick="${item.fn}">${item.label}</span>`;
+  }).join('');
+}
+
+function exportarCSV() {
+  if (!alunosAtivos.length) return;
+  const cabecalho = ['Nome', 'Turma', 'Entrega', 'Pontos Obtidos', 'Pontos Possíveis', 'Status'];
+  const linhas = alunosAtivos.map(a => [
+    `"${a.nome}"`, a.turma, `"${a.timestamp}"`,
+    a.pontos_obtidos, a.pontos_possiveis,
+    a.tem_dissertativa ? 'Pendente' : 'Corrigido'
+  ]);
+  const csv = [cabecalho, ...linhas].map(l => l.join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${atividadeAtual.titulo.replace(/\s+/g, '_')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('senha-prof').addEventListener('keydown', e => {
+    if (e.key === 'Enter') entrarPainel();
+  });
+});
+</script>
+</body>
+</html>
